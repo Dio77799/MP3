@@ -1,35 +1,283 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="author" content="James V">
-    <meta name="copyright" content="© 2026 James V (Dio77799). Todos los derechos reservados.">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reproductor</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="author" content="James V">
+<meta name="copyright" content="© 2026 James V (Dio77799). Todos los derechos reservados.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1a14">
+<title>Reproductor MP3</title>
+<style>
+:root{--blanco:#fff;--sec:#b3b3b3;--verde:#1db954;--vidrio:rgba(255,255,255,.08);--borde:rgba(255,255,255,.15)}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+body{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:24px 14px 40px;
+  font-family:Nunito,"Segoe UI",Roboto,system-ui,sans-serif;color:var(--blanco);
+  background:radial-gradient(circle at 20% 15%,#2f6b45 0,transparent 45%),radial-gradient(circle at 85% 80%,#1d4a5e 0,transparent 50%),#0f1a14}
+body.foto{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url(img/iguana.jpg) center/cover fixed,#0f1a14}
+.app{width:100%;max-width:420px;display:grid;gap:14px}
+.card{padding:22px 22px 18px;border-radius:20px;background:var(--vidrio);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--borde);box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.disco{width:150px;height:150px;margin:4px auto 16px;border-radius:50%;
+  background:repeating-radial-gradient(circle,#111 0 3px,#1c1c1c 3px 5px);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.disco::after{content:"";width:46px;height:46px;border-radius:50%;background:var(--verde);box-shadow:inset 0 0 0 16px #0f1a14,inset 0 0 0 18px var(--verde)}
+.disco.gira{animation:girar 6s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.disco.gira{animation:none}}
+h1{font-size:19px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artista{font-size:13px;color:var(--sec);text-align:center;margin:2px 0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:7px;border-radius:4px;background:linear-gradient(var(--verde),var(--verde)) 0/var(--p,0%) 100% no-repeat,rgba(165,165,165,.4);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blanco);border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--blanco);border:0}
+.tiempos{display:flex;justify-content:space-between;font-size:12px;color:var(--sec);margin-top:6px;font-variant-numeric:tabular-nums}
+.controles{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:50%;display:grid;place-items:center;min-width:44px;min-height:44px}
+button:focus-visible,label:focus-within{outline:2px solid var(--verde);outline-offset:2px}
+button svg{width:24px;height:24px;fill:currentColor}
+.play{width:62px;height:62px;background:var(--verde);color:#08130c}
+.play svg{width:32px;height:32px}
+.modo{color:var(--sec)}.modo.on{color:var(--verde)}
+.agregar{display:flex;gap:10px}
+.agregar label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:var(--verde);color:#08130c;font-weight:700;cursor:pointer}
+.agregar label svg{width:22px;height:22px;fill:currentColor}
+.agregar input{position:absolute;opacity:0;width:1px;height:1px}
+.lista h2{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.lista h2 small{font-weight:400;color:var(--sec);font-size:12px}
+ul{list-style:none;display:grid;gap:4px;max-height:46vh;overflow-y:auto}
+li{display:flex;align-items:center;gap:6px;border-radius:12px;padding:4px 4px 4px 12px}
+li.actual{background:rgba(29,185,84,.18)}
+li .info{flex:1;cursor:pointer;padding:8px 0;overflow:hidden}
+li .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li.actual .t{color:var(--verde);font-weight:700}
+li .a{font-size:12px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li button{color:var(--sec)}li button svg{width:20px;height:20px}
+.vacio{color:var(--sec);font-size:14px;text-align:center;padding:18px 6px;line-height:1.5}
+.aviso{font-size:12px;color:var(--sec);text-align:center;min-height:1em}
+.soltar{outline:2px dashed var(--verde);outline-offset:-10px}
+</style>
 </head>
 <body>
-
-<section class="reproductor-musica">
-    <h1>Título</h1>
-    <p>Nombre</p>
-    <audio id="cancion">
-        <source src="" type="audio/mpeg"/>
-    </audio>
-    <input type="range" value="0" id="progreso"/>
+<main class="app">
+  <section class="card">
+    <div class="disco" id="disco" aria-hidden="true"></div>
+    <h1 id="titulo">Sin canciones</h1>
+    <p class="artista" id="artista">Agrega música desde tu teléfono</p>
+    <input type="range" id="progreso" value="0" min="0" max="100" step="0.1" aria-label="Progreso">
+    <div class="tiempos"><span id="actual">0:00</span><span id="total">0:00</span></div>
     <div class="controles">
-        <button class="atras control">
-            <i class="bi bi-rewind-fill"></i>
-        </button>
-        <button class="boton-reproducir-pausar">
-            <i class="bi bi-play-fill" id="iconoControl"></i>
-        </button>
-        <button class="adelante control">
-            <i class="bi bi-fast-forward-fill"></i>
-        </button>
+      <button class="modo" id="aleatorio" aria-label="Aleatorio" title="Aleatorio"><svg viewBox="0 0 24 24"><path d="M10.6 9.2 5.4 4 4 5.4l5.2 5.2 1.4-1.4ZM14.5 4l2 2L4 18.6 5.4 20 18 7.5l2 2V4h-5.5Zm.3 9.4-1.4 1.4 3.1 3.2-2 2H20v-5.5l-2 2-3.2-3.1Z"/></svg></button>
+      <button id="atras" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+      <button class="play" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iconoPlay" d="M8 5v14l11-7z"/></svg></button>
+      <button id="adelante" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+      <button class="modo" id="repetir" aria-label="Repetir" title="Repetir: no"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/><text id="uno" x="12" y="15" font-size="7" text-anchor="middle" font-family="sans-serif" font-weight="700"></text></svg></button>
     </div>
-</section>
+  </section>
 
-<script src="app.js"></script>
+  <div class="agregar">
+    <label><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Agregar canciones
+      <input type="file" id="archivos" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac,.aac" multiple></label>
+  </div>
+
+  <section class="card lista">
+    <h2>Tu lista <small id="cuenta"></small></h2>
+    <ul id="lista"></ul>
+    <p class="vacio" id="vacio">Toca <b>Agregar canciones</b> y elige tus archivos de música. Quedan guardados en este teléfono, no se suben a ningún lado.</p>
+  </section>
+  <p class="aviso" id="aviso"></p>
+</main>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const audio = $('audio'), progreso = $('progreso'), lista = $('lista');
+const PLAY = 'M8 5v14l11-7z', PAUSA = 'M6 19h4V5H6v14zm8-14v14h4V5h-4z';
+let canciones = [];            // {id, orden, titulo, artista, blob}
+let indice = -1, url = null, aleatorio = false, repetir = 0; // repetir: 0 no, 1 todas, 2 una
+
+// ── Guardado en el teléfono (IndexedDB). Si no hay, funciona igual sin guardar ──
+let db = null;
+function abrirDB() {
+  return new Promise(res => {
+    try {
+      const r = indexedDB.open('reproductor-mp3', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('canciones', { keyPath: 'id' });
+      r.onsuccess = () => { db = r.result; res(); };
+      r.onerror = () => res();
+    } catch (e) { res(); }
+  });
+}
+function guardar(c) {
+  if (!db) return;
+  try {
+    const tx = db.transaction('canciones', 'readwrite');
+    tx.objectStore('canciones').put(c);
+    tx.onerror = () => { $('aviso').textContent = 'No hay espacio para guardar más canciones en este teléfono.'; };
+  } catch (e) { $('aviso').textContent = 'No se pudo guardar "' + c.titulo + '" en este teléfono.'; }
+}
+function borrarDB(id) { if (db) try { db.transaction('canciones', 'readwrite').objectStore('canciones').delete(id); } catch (e) {} }
+function cargarDB() {
+  return new Promise(res => {
+    if (!db) return res([]);
+    try {
+      const r = db.transaction('canciones').objectStore('canciones').getAll();
+      r.onsuccess = () => res(r.result.sort((a, b) => a.orden - b.orden));
+      r.onerror = () => res([]);
+    } catch (e) { res([]); }
+  });
+}
+
+// "Artista - Título.mp3" → artista y título
+function desdeNombre(nombre) {
+  const base = nombre.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim();
+  const partes = base.split(/\s+-\s+/);
+  if (partes.length >= 2 && partes[0].trim()) return { artista: partes[0].trim(), titulo: partes.slice(1).join(' - ').trim() };
+  return { artista: 'Desconocido', titulo: base || 'Sin título' };
+}
+
+function agregar(files) {
+  const nuevos = [...files].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|ogg|wav|flac|aac)$/i.test(f.name));
+  if (!nuevos.length) { $('aviso').textContent = 'Esos archivos no son de audio.'; return; }
+  const base = Date.now(), antes = canciones.length;
+  nuevos.forEach((f, i) => {
+    const c = { id: base + '-' + i, orden: base + i, ...desdeNombre(f.name), blob: f };
+    canciones.push(c); guardar(c);
+  });
+  $('aviso').textContent = nuevos.length === 1 ? 'Se agregó 1 canción.' : `Se agregaron ${nuevos.length} canciones.`;
+  pintar();
+  if (indice < 0) cargar(antes, false);
+}
+
+function quitar(i) {
+  const [c] = canciones.splice(i, 1);
+  borrarDB(c.id);
+  if (i === indice) {
+    audio.pause();
+    indice = -1;
+    if (canciones.length) cargar(Math.min(i, canciones.length - 1), false);
+    else { audio.removeAttribute('src'); audio.load(); info(); marcar(); }
+  } else if (i < indice) indice--;
+  pintar();
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+function pintar() {
+  lista.innerHTML = canciones.map((c, i) => `
+    <li class="${i === indice ? 'actual' : ''}">
+      <div class="info" data-i="${i}"><div class="t">${esc(c.titulo)}</div><div class="a">${esc(c.artista)}</div></div>
+      <button data-q="${i}" aria-label="Quitar ${esc(c.titulo)}"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
+    </li>`).join('');
+  $('vacio').style.display = canciones.length ? 'none' : '';
+  $('cuenta').textContent = canciones.length ? canciones.length + (canciones.length === 1 ? ' canción' : ' canciones') : '';
+}
+
+function info() {
+  const c = canciones[indice];
+  $('titulo').textContent = c ? c.titulo : 'Sin canciones';
+  $('artista').textContent = c ? c.artista : 'Agrega música desde tu teléfono';
+  document.title = c ? c.titulo + ' · Reproductor MP3' : 'Reproductor MP3';
+  if (c && 'mediaSession' in navigator && window.MediaMetadata) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: c.titulo, artist: c.artista });
+  }
+}
+
+function cargar(i, sonar = true) {
+  if (!canciones.length) return;
+  indice = (i + canciones.length) % canciones.length;
+  if (url) URL.revokeObjectURL(url);
+  url = URL.createObjectURL(canciones[indice].blob);
+  audio.src = url;
+  info(); pintar();
+  if (sonar) audio.play().catch(() => {});
+  const li = lista.children[indice]; if (li) li.scrollIntoView({ block: 'nearest' });
+}
+
+function siguiente(auto = false) {
+  if (!canciones.length) return;
+  if (auto && repetir === 2) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+  if (aleatorio && canciones.length > 1) {
+    let j; do { j = Math.floor(Math.random() * canciones.length); } while (j === indice);
+    return cargar(j);
+  }
+  if (auto && repetir === 0 && indice === canciones.length - 1) { cargar(0, false); return; }
+  cargar(indice + 1);
+}
+function anterior() {
+  if (!canciones.length) return;
+  if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+  cargar(indice - 1);
+}
+function playPausa() {
+  if (indice < 0) { if (canciones.length) cargar(0); else $('archivos').click(); return; }
+  audio.paused ? audio.play().catch(() => {}) : audio.pause();
+}
+
+const mmss = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+function marcar() {
+  const p = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
+  progreso.value = p; progreso.style.setProperty('--p', p + '%');
+  $('actual').textContent = mmss(audio.currentTime); $('total').textContent = mmss(audio.duration);
+}
+
+// ── Eventos ──
+$('archivos').addEventListener('change', e => { agregar(e.target.files); e.target.value = ''; });
+$('play').addEventListener('click', playPausa);
+$('adelante').addEventListener('click', () => siguiente());
+$('atras').addEventListener('click', anterior);
+$('aleatorio').addEventListener('click', e => { aleatorio = !aleatorio; e.currentTarget.classList.toggle('on', aleatorio); });
+$('repetir').addEventListener('click', e => {
+  repetir = (repetir + 1) % 3;
+  e.currentTarget.classList.toggle('on', repetir > 0);
+  $('uno').textContent = repetir === 2 ? '1' : '';
+  e.currentTarget.title = ['Repetir: no', 'Repetir: todas', 'Repetir: una'][repetir];
+});
+lista.addEventListener('click', e => {
+  const q = e.target.closest('[data-q]'); if (q) return quitar(+q.dataset.q);
+  const s = e.target.closest('[data-i]'); if (s) cargar(+s.dataset.i);
+});
+progreso.addEventListener('input', () => { if (audio.duration) audio.currentTime = progreso.value / 100 * audio.duration; });
+audio.addEventListener('timeupdate', marcar);
+audio.addEventListener('loadedmetadata', marcar);
+audio.addEventListener('ended', () => siguiente(true));
+audio.addEventListener('play', () => { $('iconoPlay').setAttribute('d', PAUSA); $('play').setAttribute('aria-label', 'Pausar'); $('disco').classList.add('gira'); });
+audio.addEventListener('pause', () => { $('iconoPlay').setAttribute('d', PLAY); $('play').setAttribute('aria-label', 'Reproducir'); $('disco').classList.remove('gira'); });
+audio.addEventListener('error', () => { if (indice >= 0 && audio.getAttribute('src')) $('aviso').textContent = 'Este teléfono no puede reproducir "' + canciones[indice].titulo + '".'; });
+
+// Arrastrar archivos en la computadora
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('soltar'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('soltar'); });
+document.addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('soltar'); agregar(e.dataTransfer.files); });
+
+// Teclado: espacio y flechas
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
+  if (e.code === 'Space') { e.preventDefault(); playPausa(); }
+  else if (e.code === 'ArrowRight') siguiente();
+  else if (e.code === 'ArrowLeft') anterior();
+});
+
+// Controles en la pantalla de bloqueo y en los audífonos
+if ('mediaSession' in navigator) {
+  const ms = navigator.mediaSession;
+  try {
+    ms.setActionHandler('play', playPausa);
+    ms.setActionHandler('pause', playPausa);
+    ms.setActionHandler('nexttrack', () => siguiente());
+    ms.setActionHandler('previoustrack', anterior);
+  } catch (e) {}
+}
+
+// Fondo de la iguana si está junto al archivo (en GitHub Pages); si no, queda el degradado
+{ const f = new Image(); f.onload = () => document.body.classList.add('foto'); f.src = 'img/iguana.jpg'; }
+
+// ── Inicio: recuperar lo guardado ──
+abrirDB().then(cargarDB).then(guardadas => {
+  canciones = guardadas;
+  pintar();
+  if (canciones.length) cargar(0, false);
+});
+}
+</script>
 </body>
 </html>
